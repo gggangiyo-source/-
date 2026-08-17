@@ -37,6 +37,8 @@
         greetingAvoidRepeat: true,
         greetingTone: '',
         greetingExtra: '',
+        greetingMode: 'opening',
+        greetingContinuationCount: 10,
         greetings: [],
         savedGreetings: [],
     };
@@ -368,6 +370,24 @@
         return truncateContextText(unique.join('\n\n'), 6000);
     }
 
+    function getRecentChatMessages(count) {
+        const ctx = getContext();
+        const chat = Array.isArray(ctx.chat) ? ctx.chat : (Array.isArray(window.chat) ? window.chat : []);
+        if (!chat.length) return '';
+
+        const { charName, userName } = getPersonaNames();
+        const limit = Math.min(Math.max(Number(count) || 10, 1), 50);
+        const relevant = chat.filter((msg) => msg && !msg.is_system && asCleanText(msg.mes));
+        const slice = relevant.slice(-limit);
+        if (!slice.length) return '';
+
+        const lines = slice.map((msg) => {
+            const speaker = msg.is_user ? (userName || msg.name || 'User') : (msg.name || charName || 'Character');
+            return `${speaker}: ${asCleanText(msg.mes)}`;
+        });
+        return truncateContextText(lines.join('\n\n'), 9000);
+    }
+
     function buildSillyTavernGreetingContext() {
         const parts = [
             section('Current SillyTavern Character Card', getCharacterCardContext()),
@@ -388,14 +408,17 @@
         return lines.join('\n');
     }
 
-    function buildGreetingPrompt(count, tone, extra, avoidTexts) {
+    function buildGreetingPrompt(count, tone, extra, avoidTexts, mode, recentMessagesText) {
+        const isContinuation = mode === 'continuation' && String(recentMessagesText || '').trim();
         const canon = buildPrompt();
         const tavernContext = buildSillyTavernGreetingContext();
         const { charName, userName } = getPersonaNames();
         const avoidSection = buildAvoidRepeatSection(avoidTexts);
 
         const lines = [
-            'You are an expert writer specializing in first-greeting messages for immersive roleplay and creative fiction in SillyTavern.',
+            isContinuation
+                ? 'You are an expert writer specializing in continuing immersive roleplay and creative fiction chats in SillyTavern.'
+                : 'You are an expert writer specializing in first-greeting messages for immersive roleplay and creative fiction in SillyTavern.',
 
             charName ? `Character name: ${charName}` : '',
             userName ? `User name: ${userName}` : '',
@@ -408,31 +431,56 @@
                 ? `Mandatory chat-specific canon. These rules must be respected together with the character card and existing context:\n${canon}`
                 : '',
 
+            isContinuation
+                ? `Most recent messages in this chat, in chronological order. Treat this as the authoritative current state of the scene:\n${recentMessagesText}`
+                : '',
+
             'TASK:',
-            `Create ${count} distinct first-greeting messages that serve as the opening foundation of this roleplay.`,
+            isContinuation
+                ? `Create ${count} distinct possible next messages that continue this roleplay chat naturally from the most recent message shown above.`
+                : `Create ${count} distinct first-greeting messages that serve as the opening foundation of this roleplay.`,
 
             'CORE PRINCIPLE:',
-            'The first greeting is not merely a random introductory scene. It is the narrative doorway into the roleplay. The scene should be compelling on its own while naturally creating opportunities for future interaction, character development, conflict, discovery, relationships, or larger plot developments.',
+            isContinuation
+                ? 'Each continuation is the immediate next beat in an already-moving scene, not a new opening. Do not restart, summarize, or reintroduce the setting, characters, or relationship. Build directly on the tone, stakes, positions, and unresolved action established by the recent conversation.'
+                : 'The first greeting is not merely a random introductory scene. It is the narrative doorway into the roleplay. The scene should be compelling on its own while naturally creating opportunities for future interaction, character development, conflict, discovery, relationships, or larger plot developments.',
 
             'SOURCE PRIORITY:',
             'Use the existing character card, scenario, personality, user persona, message examples, first-message reference, author notes, world settings, relationship rules, continuity notes, and detailed lorebook overrides as the foundation.',
+            isContinuation
+                ? 'The recent conversation above is the most authoritative source for the current scene state, physical positions, mood, and unresolved action. Do not contradict or rewind anything it establishes.'
+                : '',
             'Preserve established characterization, voice, relationships, world rules, and known facts.',
-            'Never contradict explicit canon merely to create a more dramatic opening.',
+            isContinuation
+                ? 'Never contradict what just happened in the recent conversation merely to create a more dramatic beat.'
+                : 'Never contradict explicit canon merely to create a more dramatic opening.',
             'Do not invent major backstory, relationships, abilities, locations, events, or facts that are not supported by the provided material unless the additional instruction explicitly asks for invention.',
             'When the source material leaves something open, use restrained creative inference rather than treating an assumption as established fact.',
 
-            'OPENING SCENE DESIGN:',
-            'Before writing each greeting, silently consider several possible opening situations based on the available worldbuilding and character dynamics.',
-            'Prefer the situation with the strongest combination of narrative potential, character relevance, atmosphere, originality, and immediate roleplay potential.',
-            'Avoid choosing an opening merely because it is a familiar genre convention.',
-            'A simple situation is acceptable if it creates stronger character interaction or more interesting future possibilities than an elaborate one.',
-            'The opening should feel like something is already happening, about to happen, or has just happened — not like a static character introduction.',
+            isContinuation ? 'NEXT BEAT DESIGN:' : 'OPENING SCENE DESIGN:',
+            isContinuation
+                ? 'Before writing each continuation, silently consider several plausible things that could happen or be said next given the last message, each character\'s goals, emotional state, and the scene\'s current momentum.'
+                : 'Before writing each greeting, silently consider several possible opening situations based on the available worldbuilding and character dynamics.',
+            isContinuation
+                ? 'Prefer the continuation with the strongest combination of narrative momentum, character relevance, emotional coherence, and immediate roleplay potential.'
+                : 'Prefer the situation with the strongest combination of narrative potential, character relevance, atmosphere, originality, and immediate roleplay potential.',
+            isContinuation
+                ? 'Do not jump to an unearned resolution, sudden scene change, or time skip unless the recent conversation clearly calls for one.'
+                : 'Avoid choosing an opening merely because it is a familiar genre convention.',
+            isContinuation
+                ? 'A small, grounded next action or line of dialogue is acceptable if it keeps the scene coherent, rather than forcing a big dramatic swing.'
+                : 'A simple situation is acceptable if it creates stronger character interaction or more interesting future possibilities than an elaborate one.',
+            isContinuation
+                ? 'The continuation should read as if it picks up seconds after the last message — same location, same physical state, same emotional thread — unless the recent conversation itself is transitioning to something new.'
+                : 'The opening should feel like something is already happening, about to happen, or has just happened — not like a static character introduction.',
 
             'NARRATIVE HOOK:',
-            'Give the greeting a clear reason for the roleplay to continue.',
+            isContinuation
+                ? 'Keep the scene\'s existing tension or question moving forward rather than introducing an unrelated new hook.'
+                : 'Give the greeting a clear reason for the roleplay to continue.',
             'Introduce a question, tension, unusual circumstance, emotional complication, unresolved situation, discovery, invitation, problem, opportunity, or other meaningful hook when appropriate.',
             'The hook should arise naturally from the setting and characters rather than feeling artificially inserted for plot convenience.',
-            'Whenever possible, leave room for multiple plausible directions instead of forcing the entire plot into the first message.',
+            'Whenever possible, leave room for multiple plausible directions instead of forcing the entire plot into a single message.',
 
             'CHARACTERIZATION:',
             'Let personality be demonstrated through behavior, choices, reactions, body language, thoughts, dialogue, and details rather than merely explaining personality traits.',
@@ -441,30 +489,42 @@
             'Use dialogue only when it contributes to characterization or gives the user something meaningful to respond to.',
 
             'USER INVOLVEMENT:',
-            'The user does not have to appear directly in the opening if a stronger opening can be created without them.',
+            isContinuation
+                ? 'Respect exactly what the user\'s most recent message said and did. Do not undo, retcon, or reinterpret it.'
+                : 'The user does not have to appear directly in the opening if a stronger opening can be created without them.',
             'Do not decide the user\'s thoughts, feelings, intentions, dialogue, actions, choices, or reactions unless explicitly provided by the source material.',
-            'If the user is present, give them a meaningful opening position or situation to respond to without taking control of their agency.',
+            isContinuation
+                ? 'React and respond to the user\'s last message the way the character genuinely would, then leave them a meaningful position or opening to respond to next, without taking control of their agency.'
+                : 'If the user is present, give them a meaningful opening position or situation to respond to without taking control of their agency.',
             'Do not force a specific relationship outcome or predetermined response from the user.',
 
             'CHARACTER CAST:',
-            'Not every available character needs to appear in the first greeting.',
-            'Use only the characters whose presence makes the opening stronger.',
+            isContinuation
+                ? 'Keep the same characters already present in the scene unless the recent conversation itself introduces or removes someone.'
+                : 'Not every available character needs to appear in the first greeting.',
+            'Use only the characters whose presence makes the scene stronger.',
             'Do not insert characters simply to ensure that everyone gets screen time.',
             'When multiple characters appear, preserve their individual voices and dynamics rather than blending them into generic dialogue.',
 
             'IMMERSION AND STYLE:',
-            'Write the greeting as an actual roleplay message, not as a synopsis, outline, explanation, or character introduction sheet.',
-            'Begin inside the scene whenever possible.',
+            isContinuation
+                ? 'Write the continuation as an actual roleplay message, not as a summary, recap, or meta-commentary on the conversation so far.'
+                : 'Write the greeting as an actual roleplay message, not as a synopsis, outline, explanation, or character introduction sheet.',
+            isContinuation ? 'Stay inside the scene from the very first word.' : 'Begin inside the scene whenever possible.',
             'Use concrete sensory details, environmental details, physical actions, atmosphere, and specific observations to make the scene feel present and tangible.',
-            'Show the world through the scene instead of dumping worldbuilding information before the story begins.',
-            'Use pacing intentionally: establish the situation, create an emotional or narrative beat, and end at a point that naturally invites the next response.',
+            isContinuation
+                ? 'Match the established prose style, pacing, and level of detail already used in the recent conversation.'
+                : 'Show the world through the scene instead of dumping worldbuilding information before the story begins.',
+            'Use pacing intentionally: build on the current emotional or narrative beat and end at a point that naturally invites the next response.',
             'Match the prose style and level of detail suggested by the existing first-message reference and message examples when those references are available.',
             'Do not copy or closely paraphrase an existing example. Use it as a style and characterization reference only.',
 
             'ORIGINALITY:',
-            'Avoid generic openings such as waking up for no meaningful reason, casually meeting at a random location, unexplained love-at-first-sight, arbitrary accidents, or exposition-heavy introductions unless the setting specifically makes such an opening appropriate.',
-            'Do not pursue novelty for its own sake. An unusual opening is valuable only when it fits the established world and characters.',
-            'Prefer specific, character-driven situations over interchangeable genre templates.',
+            isContinuation
+                ? 'Avoid generic continuations such as an unmotivated scene or time skip, a sudden unexplained mood shift, or a convenient interruption unless the recent conversation is already heading that way.'
+                : 'Avoid generic openings such as waking up for no meaningful reason, casually meeting at a random location, unexplained love-at-first-sight, arbitrary accidents, or exposition-heavy introductions unless the setting specifically makes such an opening appropriate.',
+            'Do not pursue novelty for its own sake. An unusual turn is valuable only when it fits the established world, characters, and momentum.',
+            'Prefer specific, character-driven beats over interchangeable genre templates.',
 
             'CONTINUITY:',
             'Respect all established facts and previously defined continuity.',
@@ -478,13 +538,13 @@
                 : '',
 
             avoidSection
-                ? `${avoidSection}\nDo not reuse these previous greetings. Each new greeting must differ substantially in premise, scene structure, imagery, emotional beat, and wording — not merely by changing names or paraphrasing sentences.`
+                ? `${avoidSection}\nDo not reuse these previous ${isContinuation ? 'continuations' : 'greetings'}. Each new one must differ substantially in premise, scene structure, imagery, emotional beat, and wording — not merely by changing names or paraphrasing sentences.`
                 : '',
 
             'FINAL QUALITY CHECK:',
             'Before producing the final answer, silently evaluate each draft for:',
             '- consistency with the supplied canon',
-            '- strength of the opening hook',
+            isContinuation ? '- faithfulness to the most recent message and current scene state' : '- strength of the opening hook',
             '- character authenticity',
             '- atmosphere and immersion',
             '- immediate roleplay potential',
@@ -492,21 +552,21 @@
             '- originality without forced gimmicks',
             '- respect for user agency',
             '- natural pacing and ending point',
-            '- meaningful difference from the other drafts and previous greetings',
+            `- meaningful difference from the other drafts and previous ${isContinuation ? 'continuations' : 'greetings'}`,
             'Revise weak drafts internally before outputting them.',
 
             'IMPORTANT:',
             'Do not output your planning, candidate scenarios, ranking, reasoning, evaluation, quality check, or commentary.',
             'Do not explain why you chose the scenario.',
             'Do not include a reference note.',
-            'Output only the finished greeting messages.',
+            `Output only the finished ${isContinuation ? 'continuation' : 'greeting'} messages.`,
 
             'OUTPUT FORMAT:',
-            'Separate each greeting with a line containing only ---.',
-            'Do not number the greetings.',
+            `Separate each ${isContinuation ? 'continuation' : 'greeting'} with a line containing only ---.`,
+            'Do not number them.',
             'Do not add titles.',
-            'Do not add labels such as "Greeting 1".',
-            'Do not add meta commentary before or after the greetings.',
+            `Do not add labels such as "${isContinuation ? 'Continuation 1' : 'Greeting 1'}".`,
+            `Do not add meta commentary before or after the ${isContinuation ? 'continuations' : 'greetings'}.`,
         ].filter(Boolean);
 
         return lines.join('\n\n');
@@ -686,10 +746,23 @@
     async function generateGreetings() {
         const data = getChatData();
         const count = Math.min(Math.max(Number(data.greetingCount) || 1, 1), 8);
+        const mode = data.greetingMode === 'continuation' ? 'continuation' : 'opening';
         const avoidTexts = data.greetingAvoidRepeat
             ? [...(Array.isArray(data.savedGreetings) ? data.savedGreetings : []), ...(Array.isArray(data.greetings) ? data.greetings : [])].map((item) => item.text)
             : [];
-        const prompt = buildGreetingPrompt(count, data.greetingTone, data.greetingExtra, avoidTexts);
+
+        let recentMessagesText = '';
+        if (mode === 'continuation') {
+            const contCount = Math.min(Math.max(Number(data.greetingContinuationCount) || 10, 1), 50);
+            recentMessagesText = getRecentChatMessages(contCount);
+            if (!recentMessagesText) {
+                showToast('이어쓰기에 사용할 채팅 메시지가 없습니다. 이 채팅에 메시지가 있는지 확인하거나 "새 오프닝 인사말" 모드를 사용해 주세요.', 'warning');
+                return;
+            }
+        }
+
+        const prompt = buildGreetingPrompt(count, data.greetingTone, data.greetingExtra, avoidTexts, mode, recentMessagesText);
+        const label = mode === 'continuation' ? '이어쓰기' : '인사말';
 
         setGreetingBusy(true);
         try {
@@ -700,16 +773,17 @@
             const newEntries = parts.map((text) => ({
                 id: `greet_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 text,
+                mode,
                 createdAt: new Date().toISOString(),
             }));
 
             data.greetings = [...newEntries, ...(Array.isArray(data.greetings) ? data.greetings : [])].slice(0, 30);
             saveSettings();
             renderGreetings();
-            showToast(`인사말 ${newEntries.length}개를 생성했습니다.`, 'success');
+            showToast(`${label} ${newEntries.length}개를 생성했습니다.`, 'success');
         } catch (error) {
             console.error('[Chat Persona Lore] Greeting generation failed', error);
-            showToast(`인사말 생성 실패: ${(error && error.message) || error}`, 'error');
+            showToast(`${label} 생성 실패: ${(error && error.message) || error}`, 'error');
         } finally {
             setGreetingBusy(false);
         }
@@ -803,6 +877,17 @@
         $('#cpl-greeting-openai-settings').toggle(source === 'openai');
     }
 
+    function toggleGreetingModeUI() {
+        const isContinuation = $('#cpl-greeting-mode').val() === 'continuation';
+        $('#cpl-greeting-continuation-row').toggle(isContinuation);
+        const btn = document.getElementById('cpl-greeting-generate');
+        if (btn && !btn.disabled) {
+            btn.innerHTML = isContinuation
+                ? '<i class="fa-solid fa-wand-magic-sparkles"></i> 이어쓰기 생성'
+                : '<i class="fa-solid fa-wand-magic-sparkles"></i> 그리팅 생성';
+        }
+    }
+
     function populateGreetingConnectionProfiles() {
         const select = document.getElementById('cpl-greeting-connection-profile');
         if (!select) return;
@@ -851,6 +936,69 @@
         getChatData()[field] = value;
         saveSettings();
         updateInjection();
+    }
+
+    function chatLabelFor(key, data) {
+        const title = String((data && data.title) || '').trim();
+        return title || key;
+    }
+
+    function getOtherChatsWithData() {
+        const settings = getSettings();
+        const currentKey = getChatKey();
+        const entries = [];
+        for (const [key, data] of Object.entries(settings.chatData || {})) {
+            if (key === currentKey || !data) continue;
+            const hasBasic = BASIC_FIELDS.some((field) => String(data[field] || '').trim());
+            const hasDetail = Array.isArray(data.detailEntries) && data.detailEntries.some((entry) => entry && String(entry.note || '').trim());
+            if (!hasBasic && !hasDetail) continue;
+            entries.push({ key, data });
+        }
+        entries.sort((a, b) => chatLabelFor(a.key, a.data).toLowerCase().localeCompare(chatLabelFor(b.key, b.data).toLowerCase()));
+        return entries;
+    }
+
+    function applyChatDataFromKey(sourceKey) {
+        const settings = getSettings();
+        const source = settings.chatData[sourceKey];
+        if (!source) return;
+
+        const label = chatLabelFor(sourceKey, source);
+        if (hasAnyData(collectCurrentData()) && !confirm(`현재 채팅의 설정을 "${label}" 채팅의 설정으로 교체할까요? (인사말 목록은 복사되지 않습니다)`)) return;
+
+        const before = clone(getChatData());
+        const target = getChatData();
+        for (const field of BASIC_FIELDS) {
+            target[field] = source[field] || '';
+        }
+        target.lorebookName = source.lorebookName || '';
+        target.detailEntries = Array.isArray(source.detailEntries) ? clone(source.detailEntries) : [];
+
+        saveSettings();
+        loadFields();
+        updateInjection();
+        pushUndo(`"${label}" 채팅에서 복사하기 전`, () => restoreChatDataSnapshot(before));
+        showToast(`"${label}" 채팅의 설정을 가져왔습니다.`, 'success');
+    }
+
+    function renderOtherChats() {
+        const container = document.getElementById('cpl-other-chats');
+        if (!container) return;
+
+        const entries = getOtherChatsWithData();
+        if (!entries.length) {
+            container.innerHTML = '<div class="cpl-empty">가져올 수 있는 다른 채팅 설정이 없습니다.</div>';
+            return;
+        }
+
+        container.innerHTML = entries.map((entry) => `
+            <div class="cpl-saved-preset" data-key="${escapeHtml(entry.key)}">
+                <button class="cpl-otherchat-apply cpl-saved-apply" type="button" data-key="${escapeHtml(entry.key)}" title="${escapeHtml(entry.key)}">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>${escapeHtml(chatLabelFor(entry.key, entry.data))}</span>
+                </button>
+            </div>
+        `).join('');
     }
 
     function collectCurrentData() {
@@ -1675,6 +1823,12 @@
                 </div>
 
                 <div class="cpl-card">
+                    <div class="cpl-card-title">다른 채팅에서 복사</div>
+                    <div class="cpl-card-note">다른 채팅방에 저장해 둔 Chat Persona Lore 설정(퀵 에딧 + 상세 오버라이드)을 현재 채팅으로 가져옵니다.</div>
+                    <div id="cpl-other-chats" class="cpl-saved-list"></div>
+                </div>
+
+                <div class="cpl-card">
                     <div class="cpl-card-title">주입 위치</div>
                     <label>Position
                         <select id="cpl-position">
@@ -1760,9 +1914,25 @@
                         <div class="cpl-card-note">현재 Quick Edit와 Detail Overrides 내용을 반영해서 첫 인사말 후보를 생성합니다.</div>
 
                         <div class="cpl-split-row">
+                            <label>생성 모드
+                                <select id="cpl-greeting-mode">
+                                    <option value="opening">새 오프닝 인사말</option>
+                                    <option value="continuation">직전 메시지 이어쓰기</option>
+                                </select>
+                            </label>
                             <label>생성 개수
                                 <input id="cpl-greeting-count" type="number" min="1" max="8" step="1">
                             </label>
+                        </div>
+
+                        <div id="cpl-greeting-continuation-row" class="cpl-split-row">
+                            <label>포함할 최근 메시지 수
+                                <input id="cpl-greeting-continuation-count" type="number" min="1" max="50" step="1">
+                            </label>
+                            <div class="cpl-card-note" id="cpl-greeting-mode-note">현재 채팅의 가장 최근 메시지들을 참고해서, 그 다음에 이어질 만한 전개 후보를 생성합니다.</div>
+                        </div>
+
+                        <div class="cpl-split-row">
                             <label>API 연결
                                 <select id="cpl-greeting-api-source">
                                     <option value="sillytavern">SillyTavern 현재 연결 사용</option>
@@ -1852,8 +2022,12 @@
         filterBuiltinPresets();
         renderSavedPresets();
         renderCustomWorlds();
+        renderOtherChats();
         renderDetailEntries();
         $('#cpl-greeting-count').val(String(data.greetingCount || 1));
+        $('#cpl-greeting-mode').val(data.greetingMode === 'continuation' ? 'continuation' : 'opening');
+        $('#cpl-greeting-continuation-count').val(String(data.greetingContinuationCount || 10));
+        toggleGreetingModeUI();
         $('#cpl-greeting-avoid-repeat').prop('checked', data.greetingAvoidRepeat !== false);
         $('#cpl-greeting-tone').val(data.greetingTone || '');
         $('#cpl-greeting-extra').val(data.greetingExtra || '');
@@ -1983,6 +2157,10 @@
             importPresetLibraryFile(event.target.files && event.target.files[0]);
         });
 
+        $(document).on('click', '.cpl-otherchat-apply', function () {
+            applyChatDataFromKey(this.dataset.key);
+        });
+
         $(document).on('click', '#cpl-save-world', saveCurrentWorldDraft);
 
         $(document).on('click', '.cpl-world-apply', function () {
@@ -2010,13 +2188,16 @@
             loadSelectedLorebook();
         });
 
-        $(document).on('change input', '#cpl-greeting-count, #cpl-greeting-tone, #cpl-greeting-extra, #cpl-greeting-avoid-repeat', function () {
+        $(document).on('change input', '#cpl-greeting-count, #cpl-greeting-tone, #cpl-greeting-extra, #cpl-greeting-avoid-repeat, #cpl-greeting-mode, #cpl-greeting-continuation-count', function () {
             const data = getChatData();
             data.greetingCount = Math.min(Math.max(Number($('#cpl-greeting-count').val()) || 1, 1), 8);
             data.greetingTone = $('#cpl-greeting-tone').val();
             data.greetingExtra = $('#cpl-greeting-extra').val();
             data.greetingAvoidRepeat = $('#cpl-greeting-avoid-repeat').prop('checked');
+            data.greetingMode = $('#cpl-greeting-mode').val() === 'continuation' ? 'continuation' : 'opening';
+            data.greetingContinuationCount = Math.min(Math.max(Number($('#cpl-greeting-continuation-count').val()) || 10, 1), 50);
             saveSettings();
+            toggleGreetingModeUI();
         });
 
         $(document).on('change input', '#cpl-greeting-api-source, #cpl-greeting-connection-profile, #cpl-greeting-custom-url, #cpl-greeting-custom-key, #cpl-greeting-custom-model, #cpl-greeting-max-tokens, #cpl-greeting-timeout', function () {

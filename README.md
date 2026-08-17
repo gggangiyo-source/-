@@ -11,6 +11,8 @@ It does not edit your base persona. Instead, it saves extra notes per chat and i
 - Add user persona additions for one room.
 - Keep relationship dynamics, tone rules, and continuity notes separate from the base persona.
 - Save your own reusable presets.
+- Copy Quick Edit + Detail Overrides settings from one chat into another.
+- Generate a first greeting, or generate a continuation from the most recent messages in the current chat.
 - Preview exactly what will be injected.
 
 ## Install
@@ -33,6 +35,12 @@ It does not edit your base persona. Instead, it saves extra notes per chat and i
 5. Keep Enabled checked.
 6. The notes are injected only for the current chat.
 
+## Copy Between Chats
+
+The sidebar includes a "다른 채팅에서 복사" (Copy From Another Chat) card. It lists every other chat that already has Chat Persona Lore data saved, labeled by that chat's Title field (or its internal chat key if no title was set).
+
+Clicking an entry copies that chat's Quick Edit fields (World Setting, Character Notes, User Notes, Relationship, Scene Rules, Continuity Notes) and its Detail Overrides into the current chat. It asks for confirmation if the current chat already has data, and the action can be undone with the undo button. Generated/saved greetings are never copied this way, since they're specific to each chat's own generation history.
+
 ## Presets
 
 The popup includes built-in draft buttons for:
@@ -43,6 +51,15 @@ The popup includes built-in draft buttons for:
 - Dom/sub verse
 
 You can also enter your own settings, type a preset name, and save the current form as a reusable preset. Saved presets can be applied or deleted from the popup.
+
+## Greeting Generator Modes
+
+The Greetings tab has a "생성 모드" (Generation Mode) selector with two options:
+
+- **새 오프닝 인사말 (New Opening Greeting)**: the original behavior. Generates fresh first-message candidates for starting the roleplay from scratch, using the character card, persona, and Chat Persona Lore notes as source material.
+- **직전 메시지 이어쓰기 (Continue From Recent Messages)**: pulls the most recent messages from the current chat (the count is configurable, default 10) and asks the model to generate distinct next-message candidates that continue the scene from exactly where it left off, instead of writing a new opening. This is useful for generating alternate branches partway through a conversation.
+
+Both modes share the same tone/style field, additional-instructions field, avoid-repeat option, and API connection settings. Results from either mode land in the same generated list and can be copied, saved, or deleted the same way.
 
 ## Prompt Priority
 
