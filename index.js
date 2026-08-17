@@ -393,18 +393,122 @@
         const tavernContext = buildSillyTavernGreetingContext();
         const { charName, userName } = getPersonaNames();
         const avoidSection = buildAvoidRepeatSection(avoidTexts);
+
         const lines = [
-            'You are drafting opening greeting messages (the very first in-character message) for a roleplay chat inside SillyTavern.',
+            'You are an expert writer specializing in first-greeting messages for immersive roleplay and creative fiction in SillyTavern.',
+
             charName ? `Character name: ${charName}` : '',
             userName ? `User name: ${userName}` : '',
-            tavernContext ? `Current SillyTavern chat context that must be respected:\n${tavernContext}` : '',
-            canon ? `Mandatory chat-specific canon that must be respected:\n${canon}` : '',
-            `Write ${count} distinct greeting drafts. Each draft must be a complete, self-contained opening message written strictly in-character, consistent with the character card, user persona, author's note, active prompts, and chat-specific canon above.`,
-            tone ? `Desired tone/style: ${tone}` : '',
-            extra ? `Additional instructions: ${extra}` : '',
-            avoidSection ? `${avoidSection}\nEach new draft must be clearly different from all of the above in content, structure, and wording — no close paraphrases.` : '',
-            'Output format rules: separate each draft with a line that contains only ---, and output nothing else (no numbering, no titles, no meta commentary, no explanations).',
+
+            tavernContext
+                ? `Current SillyTavern character, persona, scenario, examples, author notes, and active prompt context. Treat these as primary source material:\n${tavernContext}`
+                : '',
+
+            canon
+                ? `Mandatory chat-specific canon. These rules must be respected together with the character card and existing context:\n${canon}`
+                : '',
+
+            'TASK:',
+            `Create ${count} distinct first-greeting messages that serve as the opening foundation of this roleplay.`,
+
+            'CORE PRINCIPLE:',
+            'The first greeting is not merely a random introductory scene. It is the narrative doorway into the roleplay. The scene should be compelling on its own while naturally creating opportunities for future interaction, character development, conflict, discovery, relationships, or larger plot developments.',
+
+            'SOURCE PRIORITY:',
+            'Use the existing character card, scenario, personality, user persona, message examples, first-message reference, author notes, world settings, relationship rules, continuity notes, and detailed lorebook overrides as the foundation.',
+            'Preserve established characterization, voice, relationships, world rules, and known facts.',
+            'Never contradict explicit canon merely to create a more dramatic opening.',
+            'Do not invent major backstory, relationships, abilities, locations, events, or facts that are not supported by the provided material unless the additional instruction explicitly asks for invention.',
+            'When the source material leaves something open, use restrained creative inference rather than treating an assumption as established fact.',
+
+            'OPENING SCENE DESIGN:',
+            'Before writing each greeting, silently consider several possible opening situations based on the available worldbuilding and character dynamics.',
+            'Prefer the situation with the strongest combination of narrative potential, character relevance, atmosphere, originality, and immediate roleplay potential.',
+            'Avoid choosing an opening merely because it is a familiar genre convention.',
+            'A simple situation is acceptable if it creates stronger character interaction or more interesting future possibilities than an elaborate one.',
+            'The opening should feel like something is already happening, about to happen, or has just happened — not like a static character introduction.',
+
+            'NARRATIVE HOOK:',
+            'Give the greeting a clear reason for the roleplay to continue.',
+            'Introduce a question, tension, unusual circumstance, emotional complication, unresolved situation, discovery, invitation, problem, opportunity, or other meaningful hook when appropriate.',
+            'The hook should arise naturally from the setting and characters rather than feeling artificially inserted for plot convenience.',
+            'Whenever possible, leave room for multiple plausible directions instead of forcing the entire plot into the first message.',
+
+            'CHARACTERIZATION:',
+            'Let personality be demonstrated through behavior, choices, reactions, body language, thoughts, dialogue, and details rather than merely explaining personality traits.',
+            'Characters should behave according to their established motivations, values, relationships, knowledge, and emotional state.',
+            'Do not make a character unnaturally friendly, hostile, romantic, dramatic, submissive, dominant, or emotionally intimate unless the provided context supports it.',
+            'Use dialogue only when it contributes to characterization or gives the user something meaningful to respond to.',
+
+            'USER INVOLVEMENT:',
+            'The user does not have to appear directly in the opening if a stronger opening can be created without them.',
+            'Do not decide the user\'s thoughts, feelings, intentions, dialogue, actions, choices, or reactions unless explicitly provided by the source material.',
+            'If the user is present, give them a meaningful opening position or situation to respond to without taking control of their agency.',
+            'Do not force a specific relationship outcome or predetermined response from the user.',
+
+            'CHARACTER CAST:',
+            'Not every available character needs to appear in the first greeting.',
+            'Use only the characters whose presence makes the opening stronger.',
+            'Do not insert characters simply to ensure that everyone gets screen time.',
+            'When multiple characters appear, preserve their individual voices and dynamics rather than blending them into generic dialogue.',
+
+            'IMMERSION AND STYLE:',
+            'Write the greeting as an actual roleplay message, not as a synopsis, outline, explanation, or character introduction sheet.',
+            'Begin inside the scene whenever possible.',
+            'Use concrete sensory details, environmental details, physical actions, atmosphere, and specific observations to make the scene feel present and tangible.',
+            'Show the world through the scene instead of dumping worldbuilding information before the story begins.',
+            'Use pacing intentionally: establish the situation, create an emotional or narrative beat, and end at a point that naturally invites the next response.',
+            'Match the prose style and level of detail suggested by the existing first-message reference and message examples when those references are available.',
+            'Do not copy or closely paraphrase an existing example. Use it as a style and characterization reference only.',
+
+            'ORIGINALITY:',
+            'Avoid generic openings such as waking up for no meaningful reason, casually meeting at a random location, unexplained love-at-first-sight, arbitrary accidents, or exposition-heavy introductions unless the setting specifically makes such an opening appropriate.',
+            'Do not pursue novelty for its own sake. An unusual opening is valuable only when it fits the established world and characters.',
+            'Prefer specific, character-driven situations over interchangeable genre templates.',
+
+            'CONTINUITY:',
+            'Respect all established facts and previously defined continuity.',
+            'Do not treat information from examples or creator notes as an invitation to contradict current canon.',
+            'If multiple sources overlap, follow the active chat-specific canon and explicit instructions over weaker or more generic references.',
+
+            tone ? `DESIRED TONE / STYLE:\n${tone}` : '',
+
+            extra
+                ? `ADDITIONAL USER INSTRUCTIONS FOR THIS GENERATION:\n${extra}`
+                : '',
+
+            avoidSection
+                ? `${avoidSection}\nDo not reuse these previous greetings. Each new greeting must differ substantially in premise, scene structure, imagery, emotional beat, and wording — not merely by changing names or paraphrasing sentences.`
+                : '',
+
+            'FINAL QUALITY CHECK:',
+            'Before producing the final answer, silently evaluate each draft for:',
+            '- consistency with the supplied canon',
+            '- strength of the opening hook',
+            '- character authenticity',
+            '- atmosphere and immersion',
+            '- immediate roleplay potential',
+            '- future narrative potential',
+            '- originality without forced gimmicks',
+            '- respect for user agency',
+            '- natural pacing and ending point',
+            '- meaningful difference from the other drafts and previous greetings',
+            'Revise weak drafts internally before outputting them.',
+
+            'IMPORTANT:',
+            'Do not output your planning, candidate scenarios, ranking, reasoning, evaluation, quality check, or commentary.',
+            'Do not explain why you chose the scenario.',
+            'Do not include a reference note.',
+            'Output only the finished greeting messages.',
+
+            'OUTPUT FORMAT:',
+            'Separate each greeting with a line containing only ---.',
+            'Do not number the greetings.',
+            'Do not add titles.',
+            'Do not add labels such as "Greeting 1".',
+            'Do not add meta commentary before or after the greetings.',
         ].filter(Boolean);
+
         return lines.join('\n\n');
     }
 

@@ -1,32 +1,32 @@
-/* Chat Persona Lore - sweet lavender-pink cupcake theme */
+/* Chat Persona Lore - simple pastel theme */
 :root {
-    --cpl-lav-50: #fef6fb;
-    --cpl-lav-100: #fbe8f6;
-    --cpl-lav-200: #f6d3ee;
-    --cpl-lav-300: #ecb3e3;
-    --cpl-lav-400: #dd93da;
-    --cpl-lav-500: #c974d6;
-    --cpl-lav-600: #a855c9;
-    --cpl-lav-700: #8b3fac;
-    --cpl-lav-900: #451468;
-    --cpl-pink-400: #ff9fd0;
-    --cpl-pink-500: #ff7ec2;
+    --cpl-lav-50: #f7f8fc;
+    --cpl-lav-100: #eef0fa;
+    --cpl-lav-200: #dfe3f5;
+    --cpl-lav-300: #c3cbec;
+    --cpl-lav-400: #a5b0e0;
+    --cpl-lav-500: #8b98d4;
+    --cpl-lav-600: #6f7ec4;
+    --cpl-lav-700: #5a68a8;
+    --cpl-lav-900: #333a5c;
+    --cpl-pink-400: #ffc9dc;
+    --cpl-pink-500: #ffabc6;
     --cpl-white: #ffffff;
-    --cpl-gray-50: #fffbfd;
-    --cpl-gray-100: #fbf1f8;
-    --cpl-gray-200: #f3e0f0;
-    --cpl-gray-400: #b599c2;
-    --cpl-gray-600: #715a80;
-    --cpl-gray-800: #3a2148;
-    --cpl-preview-bg: #2a1a45;
-    --cpl-preview-text: #f2d9fa;
-    --cpl-font-ui: "Quicksand", "Baloo 2", "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --cpl-font-mono: "DM Mono", "Cascadia Mono", "Courier New", monospace;
-    --cpl-r6: 12px;
-    --cpl-r8: 16px;
-    --cpl-r10: 22px;
-    --cpl-shadow-soft: 0 2px 6px rgba(200, 90, 190, 0.10);
-    --cpl-shadow-pop: 0 24px 60px -16px rgba(168, 85, 201, 0.35), 0 4px 20px rgba(255, 126, 194, 0.15);
+    --cpl-gray-50: #fafafc;
+    --cpl-gray-100: #f3f3f7;
+    --cpl-gray-200: #e6e7ee;
+    --cpl-gray-400: #a3a6b8;
+    --cpl-gray-600: #6b6f85;
+    --cpl-gray-800: #383b4a;
+    --cpl-preview-bg: #333648;
+    --cpl-preview-text: #e6e7f2;
+    --cpl-font-ui: "Poppins", "Nunito", "Quicksand", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --cpl-font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", "Courier New", monospace;
+    --cpl-r6: 8px;
+    --cpl-r8: 12px;
+    --cpl-r10: 16px;
+    --cpl-shadow-soft: 0 1px 3px rgba(56, 59, 74, 0.08);
+    --cpl-shadow-pop: 0 16px 36px -18px rgba(56, 59, 74, 0.28), 0 4px 12px rgba(56, 59, 74, 0.08);
 }
 
 * {
@@ -45,9 +45,9 @@
 .cpl-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(28, 14, 64, 0.42);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(45, 47, 61, 0.38);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .cpl-window {
@@ -76,18 +76,6 @@
     }
 }
 
-.cpl-window::before {
-    content: "";
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 160px;
-    height: 160px;
-    background: radial-gradient(circle, rgba(255, 159, 208, 0.35), rgba(201, 116, 214, 0) 70%);
-    border-radius: 50%;
-    pointer-events: none;
-}
-
 /* ---------- Top bar ---------- */
 
 .cpl-topbar {
@@ -97,7 +85,7 @@
     gap: 12px;
     padding: 14px 18px;
     border-bottom: 1px solid var(--cpl-gray-200);
-    background: linear-gradient(180deg, var(--cpl-lav-50), var(--cpl-white));
+    background: var(--cpl-lav-50);
 }
 
 .cpl-brand,
@@ -115,8 +103,8 @@
     height: 32px;
     border-radius: var(--cpl-r6);
     color: var(--cpl-white);
-    background: linear-gradient(135deg, var(--cpl-lav-400), var(--cpl-pink-500));
-    box-shadow: 0 4px 12px -3px rgba(255, 126, 194, 0.55);
+    background: linear-gradient(135deg, var(--cpl-lav-400), var(--cpl-lav-600));
+    box-shadow: 0 3px 8px -2px rgba(111, 126, 196, 0.45);
     font-size: 13px;
 }
 
@@ -161,9 +149,9 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--cpl-pink-500);
+    background: var(--cpl-lav-500);
     flex-shrink: 0;
-    box-shadow: 0 0 0 3px rgba(255, 126, 194, 0.22);
+    box-shadow: 0 0 0 3px rgba(139, 152, 212, 0.2);
 }
 
 /* ---------- Buttons ---------- */
@@ -272,27 +260,27 @@
 }
 
 .cpl-danger:hover {
-    border-color: #f4b4ad;
-    color: #d83a30;
-    background: #fdf1f0;
+    border-color: #f0bcc2;
+    color: #c9525f;
+    background: #fdf2f3;
 }
 
 .cpl-button.cpl-primary {
     border-color: transparent;
-    background: linear-gradient(135deg, var(--cpl-pink-500), var(--cpl-lav-500));
+    background: var(--cpl-lav-500);
     color: #fff;
-    font-weight: 700;
-    box-shadow: 0 4px 14px -4px rgba(255, 126, 194, 0.6);
+    font-weight: 600;
+    box-shadow: 0 3px 10px -3px rgba(111, 126, 196, 0.5);
 }
 
 .cpl-button.cpl-primary:hover {
-    background: linear-gradient(135deg, var(--cpl-pink-400), var(--cpl-lav-600));
+    background: var(--cpl-lav-600);
     color: #fff;
 }
 
 .cpl-button.cpl-unsaved {
     border-color: transparent;
-    background: #ffb648;
+    background: #f5b876;
     color: #fff;
     animation: cpl-pulse 1.6s ease-in-out infinite;
 }
@@ -465,7 +453,7 @@
     outline: none;
     border-color: var(--cpl-lav-400);
     background: var(--cpl-white);
-    box-shadow: 0 0 0 3px rgba(255, 126, 194, 0.22);
+    box-shadow: 0 0 0 3px rgba(139, 152, 212, 0.22);
 }
 
 .cpl-field textarea {
@@ -514,7 +502,7 @@
 
 .cpl-search-row:focus-within {
     border-color: var(--cpl-lav-400);
-    box-shadow: 0 0 0 3px rgba(255, 126, 194, 0.22);
+    box-shadow: 0 0 0 3px rgba(139, 152, 212, 0.22);
 }
 
 .cpl-search-row input {
@@ -751,7 +739,7 @@
     outline: none;
     border-color: var(--cpl-lav-400);
     background: var(--cpl-white);
-    box-shadow: 0 0 0 3px rgba(255, 126, 194, 0.22);
+    box-shadow: 0 0 0 3px rgba(139, 152, 212, 0.22);
 }
 
 /* ---------- Greeting generator ---------- */
@@ -870,7 +858,7 @@
     padding: 8px 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     color: var(--cpl-lav-300);
-    background: #38254f;
+    background: var(--cpl-preview-bg);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -923,7 +911,7 @@
 .cpl-lorebook-select:focus {
     outline: none;
     border-color: var(--cpl-lav-400);
-    box-shadow: 0 0 0 3px rgba(255, 126, 194, 0.22);
+    box-shadow: 0 0 0 3px rgba(139, 152, 212, 0.22);
 }
 
 /* ---------- Responsive ---------- */
@@ -990,7 +978,7 @@
     display: grid;
     place-items: center;
     padding: 16px;
-    background: rgba(28, 14, 64, 0.5);
+    background: rgba(45, 47, 61, 0.4);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
