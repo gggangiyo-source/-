@@ -42,6 +42,7 @@
         greetings: [],
         savedGreetings: [],
         auConcept: '',
+        auDetailLevel: 'rich',
     };
 
     const BASIC_FIELDS = ['title', 'world', 'character', 'user', 'relationship', 'sceneRules', 'continuity'];
@@ -575,29 +576,43 @@
 
     // ---- AU 컨셉으로 Quick Edit 설정 자동 생성 ----
 
-    function buildAUSettingPrompt(concept) {
+    function buildAUSettingPrompt(concept, detailLevel) {
         const tavernContext = buildSillyTavernGreetingContext();
         const { charName, userName } = getPersonaNames();
+        const isRich = detailLevel !== 'standard';
+
+        const lengthRule = isRich
+            ? 'Each field must be 5-9 sentences long. Do not pad with vague filler — every added sentence must carry a new, concrete piece of worldbuilding (a name, number, rule, place, faction, object, or custom term), not a restatement of the previous sentence in different words.'
+            : 'Each field should be 2-5 sentences long, concise but still concrete rather than generic.';
+
+        const specificityRule = isRich
+            ? [
+                'Invent and use concrete proper nouns wherever the concept allows it: names for places, organizations/factions, titles or ranks, in-world terms/jargon, rituals or customs, and any relevant systems (magic system, technology, social hierarchy, currency, calendar, etc.) that the AU concept implies.',
+                'Ground abstract statements in specifics. Instead of "이 세계는 신들의 힘이 존재한다" write something like which gods/pantheon branch is most relevant here, what their power looks like day to day, and what institution or rule enforces it.',
+                'Give the character and the user persona each at least one concrete, AU-specific detail that is not just their base personality restated: a title/role, a daily duty or obligation, a possession or mark, a secret, or a standing conflict.',
+            ].join(' ')
+            : 'Keep the writing grounded and specific rather than purely abstract, but brevity is fine.';
 
         const lines = [
             'You are an expert worldbuilding assistant that writes chat-specific "AU (Alternate Universe)" setting notes for an immersive roleplay chat in SillyTavern.',
-            'The user gives you a short AU concept (e.g. "그리스 로마 신화 AU" / "Greek and Roman mythology AU", "1920년대 느와르 AU"). Expand it into a compact, ready-to-use set of chat-specific setting notes, following the same authoring style as this extension\'s built-in AU presets.',
+            'The user gives you a short AU concept (e.g. "그리스 로마 신화 AU" / "Greek and Roman mythology AU", "1920년대 느와르 AU"). Expand it into a rich, ready-to-use set of chat-specific setting notes, following the same authoring style as this extension\'s built-in AU presets, but with meaningfully more concrete worldbuilding detail than a generic one-line summary.',
             '',
             `AU concept: ${concept}`,
             tavernContext ? '\n' + tavernContext : '',
             charName ? `Main character name: ${charName}` : '',
             userName ? `User persona name: ${userName}` : '',
             '',
-            'Writing rules:',
-            '- Write each field as 2-5 natural sentences, in the same tone as: "이 채팅은 ~ 세계관을 사용한다" / "캐릭터의 ~을(를) 이 채팅방 전용으로 추가 규정할 수 있다".',
-            '- Do not erase or contradict the character\'s core personality, voice, or the user persona\'s core identity. The AU only adds or reskins detail on top of them; where the character card is silent, invent AU-appropriate detail.',
-            '- "world" describes the AU setting itself (era/place/rules/organizations/culture implied by the concept).',
-            '- "character" describes what the AU adds specifically to the roleplay character (role, status, secrets, abilities), while keeping their base personality and speech style.',
-            '- "user" describes what the AU adds to the user\'s persona, and must note that anything the user has explicitly defined about their persona always takes priority.',
-            '- "relationship" describes how the AU concept shapes the dynamic and tension between the character and the user persona, while keeping mutual trust and user-defined boundaries as the foundation.',
-            '- "sceneRules" must include a reminder that this AU is a supplementary chat-specific layer that never overwrites the base persona, and that any boundaries or bans the user has written always take priority over the AU.',
-            '- "continuity" describes what kind of facts should stay consistent for this AU across the chat, without inventing specific events that have not actually happened yet.',
-            '- Keep tone and content consistent with what the concept plausibly implies; do not escalate into content the concept itself does not call for.',
+            'Length and depth:',
+            `- ${lengthRule}`,
+            `- ${specificityRule}`,
+            '',
+            'Field-by-field content:',
+            '- "world": the AU setting itself — era/place, the rules or systems that govern it, at least one named organization/faction or institution, and the everyday texture of life under this AU (what is normal here, what is dangerous or forbidden).',
+            '- "character": what the AU adds specifically to the roleplay character — a concrete role/title/occupation within this world, how their day-to-day looks different here, and one AU-specific secret, burden, or advantage. Keep their base personality and speech style; the AU reskins their circumstances, not their core self.',
+            '- "user": what the AU adds to the user\'s persona in the same concrete way (role, status, ability, obligation). Explicitly note that anything the user has already defined about their own persona always takes priority over this.',
+            '- "relationship": a specific hook — how they met or are bound together within this AU\'s rules, and a concrete current source of tension or pull between them — while keeping mutual trust and user-defined boundaries as the foundation.',
+            '- "sceneRules": concrete tone/pacing guidance for this AU (what kind of scenes/imagery fit, what to avoid), plus a firm reminder that this AU is a supplementary chat-specific layer that never overwrites the base persona, and that any boundaries or bans the user has written always take priority over the AU.',
+            '- "continuity": a short list-like statement of specific standing facts this AU establishes (titles, locations, relationships, rules) that must stay consistent across the chat going forward, without inventing specific events that have not actually happened in the chat yet.',
             '',
             'Respond with ONLY a single JSON object and nothing else — no markdown code fences, no commentary before or after. Use exactly these string keys:',
             '{"title": "...", "world": "...", "character": "...", "user": "...", "relationship": "...", "sceneRules": "...", "continuity": "..."}',
@@ -653,16 +668,23 @@
             $('#cpl-au-concept').focus();
             return;
         }
+        const detailLevel = $('#cpl-au-detail').val() === 'standard' ? 'standard' : 'rich';
 
         const data = getChatData();
         data.auConcept = concept;
+        data.auDetailLevel = detailLevel;
         saveSettings();
 
         if (hasAnyData(collectCurrentData()) && !confirm(`현재 Quick Edit 내용을 "${concept}" 컨셉으로 새로 생성한 설정으로 교체할까요? (되돌리기 버튼으로 되돌릴 수 있습니다)`)) {
             return;
         }
 
-        const prompt = buildAUSettingPrompt(concept);
+        const settings = getSettings();
+        if (detailLevel === 'rich' && settings.greeting.apiSource === 'openai' && Number(settings.greeting.customApiMaxTokens || 0) < 1500) {
+            showToast('상세 분량은 내용이 길어질 수 있어요. Greetings 탭의 Max Tokens가 너무 낮으면 중간에 잘릴 수 있습니다.', 'info');
+        }
+
+        const prompt = buildAUSettingPrompt(concept, detailLevel);
         setAUGenerateBusy(true);
         try {
             const result = await callGreetingApiWithRetry(prompt, 2);
@@ -1965,9 +1987,15 @@
                 <section id="cpl-page-quick" class="cpl-page active">
                 <div class="cpl-card cpl-au-generate-panel">
                     <div class="cpl-card-title"><i class="fa-solid fa-hat-wizard"></i> AU 설정 자동 생성</div>
-                    <div class="cpl-card-note">"그리스 로마 신화 AU"처럼 짧은 컨셉을 적고 생성하면, 아래 제목/세계관/캐릭터/유저/관계/장면 규칙/연속성 메모를 한 번에 초안으로 채워줍니다. Greetings 탭과 동일한 API 연결을 사용하며, 기존 내용이 있으면 교체 전에 확인을 거치고 되돌리기 버튼으로 되돌릴 수 있습니다.</div>
-                    <div class="cpl-split-row">
-                        <input id="cpl-au-concept" type="text" placeholder="예: 그리스 로마 신화 AU, 1920년대 느와르 AU, 우주 해적 AU">
+                    <div class="cpl-card-note">"그리스 로마 신화 AU"처럼 짧은 컨셉을 적고 생성하면, 아래 제목/세계관/캐릭터/유저/관계/장면 규칙/연속성 메모를 한 번에 초안으로 채워줍니다. "상세 분량"을 고르면 구체적인 명칭·조직·규칙까지 촘촘하게 채우려고 시도합니다. Greetings 탭과 동일한 API 연결을 사용하며, 기존 내용이 있으면 교체 전에 확인을 거치고 되돌리기 버튼으로 되돌릴 수 있습니다.</div>
+                    <input id="cpl-au-concept" type="text" placeholder="예: 그리스 로마 신화 AU, 1920년대 느와르 AU, 우주 해적 AU">
+                    <div class="cpl-au-generate-actions">
+                        <label class="cpl-au-detail-label">상세도
+                            <select id="cpl-au-detail">
+                                <option value="rich">상세 분량 (설정 촘촘하게)</option>
+                                <option value="standard">표준 분량</option>
+                            </select>
+                        </label>
                         <button id="cpl-au-generate" class="cpl-button cpl-primary" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> 설정 생성</button>
                     </div>
                 </div>
@@ -2131,6 +2159,7 @@
             $(`#cpl-${field}`).val(data[field] || '');
         }
         $('#cpl-au-concept').val(data.auConcept || '');
+        $('#cpl-au-detail').val(data.auDetailLevel === 'standard' ? 'standard' : 'rich');
 
         $('#cpl-preset-search').val(presetSearchQuery);
         $('#cpl-preset-search-clear').toggle(!!presetSearchQuery);
@@ -2306,6 +2335,12 @@
         $(document).on('input', '#cpl-au-concept', function () {
             const data = getChatData();
             data.auConcept = this.value;
+            saveSettings();
+        });
+
+        $(document).on('change', '#cpl-au-detail', function () {
+            const data = getChatData();
+            data.auDetailLevel = this.value === 'standard' ? 'standard' : 'rich';
             saveSettings();
         });
 

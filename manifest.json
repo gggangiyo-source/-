@@ -6,6 +6,6 @@
     "js": "index.js",
     "css": "style.css",
     "author": "Codex",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "description": "Adds high-priority chat-specific persona, world, relationship, scene notes, lorebook overrides, cross-chat setting copy, API-powered greeting/continuation generation, and one-line AU concept to full Quick Edit draft generation to SillyTavern prompt injection."
 }

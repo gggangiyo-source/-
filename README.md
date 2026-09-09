@@ -43,11 +43,14 @@ Clicking an entry copies that chat's Quick Edit fields (World Setting, Character
 
 ## AU Setting Auto-Generation
 
-At the top of the Quick Edit tab there is an "AU 설정 자동 생성" (Auto-Generate AU Setting) card. Type a short AU concept — for example "그리스 로마 신화 AU" (Greek/Roman mythology AU), "1920년대 느와르 AU", or "우주 해적 AU" — and click 설정 생성 (or press Enter in the field).
+At the top of the Quick Edit tab there is an "AU 설정 자동 생성" (Auto-Generate AU Setting) card. Type a short AU concept — for example "그리스 로마 신화 AU" (Greek/Roman mythology AU), "1920년대 느와르 AU", or "우주 해적 AU" — pick a 상세도 (detail level), and click 설정 생성 (or press Enter in the field).
+
+- **상세 분량 (rich, default)**: asks the model to invent concrete proper nouns (place names, factions, titles, in-world terms, systems/rules) and give each field 5-9 sentences of specific, non-repetitive worldbuilding rather than vague summary sentences.
+- **표준 분량 (standard)**: a shorter 2-5 sentence draft per field, closer to the built-in presets' length.
 
 This sends a request through the same API connection used by the Greeting Generator (configured on the Greetings tab: SillyTavern's own connection, a chosen connection profile, or a custom OpenAI-compatible API) and asks it to expand the concept into a full Quick Edit draft: Title, World Setting, Character Notes, User Notes, Relationship, Scene Rules, and Continuity Notes, written in the same "mandatory chat-specific canon" style as the built-in presets.
 
-The generated draft always keeps the base character card and user persona as the foundation — the AU only adds or reskins detail on top of them, and any boundaries the user has explicitly written stay in force. If the current chat already has Quick Edit content, you'll be asked to confirm before it's replaced, and the action can be undone with the undo button, the same as applying a built-in preset. The typed AU concept is saved per chat so it's still there next time you open the popup.
+The generated draft always keeps the base character card and user persona as the foundation — the AU only adds or reskins detail on top of them, and any boundaries the user has explicitly written stay in force. If the current chat already has Quick Edit content, you'll be asked to confirm before it's replaced, and the action can be undone with the undo button, the same as applying a built-in preset. The typed AU concept and chosen detail level are saved per chat so they're still there next time you open the popup. If you're using a custom OpenAI-compatible API with a low Max Tokens setting, 상세 분량 output may get cut off — raise Max Tokens on the Greetings tab if that happens.
 
 ## Presets
 
