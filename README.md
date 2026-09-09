@@ -41,6 +41,14 @@ The sidebar includes a "다른 채팅에서 복사" (Copy From Another Chat) car
 
 Clicking an entry copies that chat's Quick Edit fields (World Setting, Character Notes, User Notes, Relationship, Scene Rules, Continuity Notes) and its Detail Overrides into the current chat. It asks for confirmation if the current chat already has data, and the action can be undone with the undo button. Generated/saved greetings are never copied this way, since they're specific to each chat's own generation history.
 
+## AU Setting Auto-Generation
+
+At the top of the Quick Edit tab there is an "AU 설정 자동 생성" (Auto-Generate AU Setting) card. Type a short AU concept — for example "그리스 로마 신화 AU" (Greek/Roman mythology AU), "1920년대 느와르 AU", or "우주 해적 AU" — and click 설정 생성 (or press Enter in the field).
+
+This sends a request through the same API connection used by the Greeting Generator (configured on the Greetings tab: SillyTavern's own connection, a chosen connection profile, or a custom OpenAI-compatible API) and asks it to expand the concept into a full Quick Edit draft: Title, World Setting, Character Notes, User Notes, Relationship, Scene Rules, and Continuity Notes, written in the same "mandatory chat-specific canon" style as the built-in presets.
+
+The generated draft always keeps the base character card and user persona as the foundation — the AU only adds or reskins detail on top of them, and any boundaries the user has explicitly written stay in force. If the current chat already has Quick Edit content, you'll be asked to confirm before it's replaced, and the action can be undone with the undo button, the same as applying a built-in preset. The typed AU concept is saved per chat so it's still there next time you open the popup.
+
 ## Presets
 
 The popup includes built-in draft buttons for:

@@ -754,6 +754,19 @@
     gap: 10px;
 }
 
+.cpl-au-generate-panel {
+    gap: 8px;
+}
+
+.cpl-au-generate-panel .cpl-split-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+.cpl-au-generate-panel .cpl-split-row button {
+    white-space: nowrap;
+}
+
 .cpl-checkbox-row {
     display: flex;
     align-items: center;
